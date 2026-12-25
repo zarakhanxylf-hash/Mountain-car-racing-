@@ -1101,12 +1101,24 @@
           }
         }
 
-        // Auto-tilt car pitch to match road slope (hills & bridges)
-        if (obj === car && bestNormal && currentCarModel) {
-          const fwd = new THREE.Vector3(-Math.sin(car.rotation.y), 0, -Math.cos(car.rotation.y));
-          const slopeFwd = bestNormal.clone().dot(fwd);
-          const targetPitch = Math.max(-0.35, Math.min(0.35, slopeFwd * 1.1));
-          currentCarModel.rotation.x = THREE.MathUtils.lerp(currentCarModel.rotation.x, targetPitch, 0.18);
+        // 2-Point Front & Rear Wheel Slope Alignment (Fixes nose dipping completely)
+        if (obj === car && currentCarModel) {
+          const fwdX = -Math.sin(car.rotation.y);
+          const fwdZ = -Math.cos(car.rotation.y);
+          const fOrigin = new THREE.Vector3(car.position.x + fwdX * 2.1, obj.position.y + 4.0, car.position.z + fwdZ * 2.1);
+          const rOrigin = new THREE.Vector3(car.position.x - fwdX * 2.1, obj.position.y + 4.0, car.position.z - fwdZ * 2.1);
+
+          raycaster.set(fOrigin, downDir);
+          const fHits = raycaster.intersectObjects(mapMeshes, false);
+          raycaster.set(rOrigin, downDir);
+          const rHits = raycaster.intersectObjects(mapMeshes, false);
+
+          const fY = fHits.length > 0 ? fHits[0].point.y : bestHit.point.y;
+          const rY = rHits.length > 0 ? rHits[0].point.y : bestHit.point.y;
+          const exactPitch = Math.atan2(fY - rY, 4.2);
+
+          // rotY: Math.PI thakar karone -exactPitch dile samne upore-niche thik bhabe milbe
+          currentCarModel.rotation.x = THREE.MathUtils.lerp(currentCarModel.rotation.x, -exactPitch, 0.22);
         }
       }
     }
