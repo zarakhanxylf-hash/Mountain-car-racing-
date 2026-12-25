@@ -510,7 +510,6 @@
       { text: 'Reach 100 KM/H', reward: 250, check: () => maxSpeedReached >= 100 },
       { text: 'Shift to Gear 4', reward: 200, check: () => usedGear4 },
       { text: 'Blow Horn 3 Times', reward: 150, check: () => hornCount >= 3 },
-      { text: 'Bump a Traffic Car', reward: 300, check: () => bumpCount >= 1 },
       { text: 'Drive 500m', reward: 500, check: () => totalDistance >= 500 }
     ];
     const missionBarEl = document.getElementById('mission-bar');
@@ -875,21 +874,6 @@
         if (car.position.distanceTo(rp.mesh.position) < 4.2) {
           playCrashSound(); _push.copy(car.position).sub(rp.mesh.position).normalize();
           car.position.x += _push.x * 0.6; car.position.z += _push.z * 0.6; speed = -speed * 0.35;
-        }
-      });
-
-      botCars.forEach(bot => {
-        bot.mesh.position.z -= bot.speed; bot.mesh.position.x += bot.vx; bot.mesh.position.z += bot.vz;
-        bot.vx *= 0.88; bot.vz *= 0.88; snapToGround(bot.mesh);
-        if (bot.mesh.userData.wheels) bot.mesh.userData.wheels.forEach(w => w.rotation.x += bot.speed * 0.4);
-        if (bot.mesh.position.z < car.position.z - 220 || bot.mesh.position.z > car.position.z + 40) {
-          bot.mesh.position.set(car.position.x + (Math.random() * 14 - 7), car.position.y, car.position.z - 120 - Math.random() * 80);
-          bot.vx = 0; bot.vz = 0;
-        }
-        if (car.position.distanceTo(bot.mesh.position) < 4.2) {
-          playCrashSound(); bumpCount++; _push.copy(car.position).sub(bot.mesh.position).normalize();
-          car.position.x += _push.x * 0.45; car.position.z += _push.z * 0.45;
-          bot.vx -= _push.x * 0.65; bot.vz -= _push.z * 0.65; speed *= 0.55;
         }
       });
 
