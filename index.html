@@ -554,19 +554,24 @@
     });
     document.getElementById('btn-full').addEventListener('click', forceLandscape);
 
-    // ==================== THREE.JS SCENE (SMOOTH OPTIMIZED) ====================
+    // ==================== THREE.JS SCENE (HD QUALITY + SMOOTH FPS) ====================
     const scene = new THREE.Scene();
     scene.background = new THREE.Color(0xb8dcff);
-    scene.fog = new THREE.FogExp2(0xb8dcff, 0.0022);
+    scene.fog = new THREE.Fog(0xb8dcff, 180, 920); // Ager moto clear view distance
 
-    const camera = new THREE.PerspectiveCamera(65, window.innerWidth / window.innerHeight, 0.5, 650);
-    const renderer = new THREE.WebGLRenderer({ antialias: false, powerPreference: "high-performance", precision: "mediump" });
+    const camera = new THREE.PerspectiveCamera(65, window.innerWidth / window.innerHeight, 0.2, 1200);
+    const renderer = new THREE.WebGLRenderer({
+      antialias: true, // Sharp & clean edges (no jagged/blurry lines)
+      powerPreference: "high-performance",
+      precision: "highp" // Full HD shader quality
+    });
     renderer.setSize(window.innerWidth, window.innerHeight);
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.0));
-    renderer.shadowMap.enabled = false;
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.75)); // Crisp HD look, without killing FPS
+    renderer.shadowMap.enabled = false; // Real-time shadow off rakhle quality thake kintu lag hoy na
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
     renderer.toneMappingExposure = 1.15;
     document.body.appendChild(renderer.domElement);
+      
 
     scene.add(new THREE.HemisphereLight(0xe0f2fe, 0x475569, 1.55));
     const dirLight = new THREE.DirectionalLight(0xffffff, 1.75);
