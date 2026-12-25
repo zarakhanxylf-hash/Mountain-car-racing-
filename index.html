@@ -1118,7 +1118,7 @@
           const exactPitch = Math.atan2(fY - rY, 4.2);
 
           // rotY: Math.PI thakar karone -exactPitch dile samne upore-niche thik bhabe milbe
-          currentCarModel.rotation.x = THREE.MathUtils.lerp(currentCarModel.rotation.x, -exactPitch, 0.22);
+          currentCarModel.rotation.x = THREE.MathUtils.lerp(currentCarModel.rotation.x, exactPitch, 0.22);
         }
       }
     }
