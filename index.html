@@ -3,11 +3,47 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <title>VYNZO Alps 3D Racing - Smooth Pro</title>
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="theme-color" content="#050b18" />
+  <title>VYNZO Alps 3D Racing - Pro</title>
   <style>
     * { margin: 0; padding: 0; box-sizing: border-box; user-select: none; -webkit-touch-callout: none; }
     body, html { width: 100%; height: 100%; overflow: hidden; background: #050b18; font-family: system-ui, -apple-system, sans-serif; }
     canvas { display: block; width: 100%; height: 100%; touch-action: none; }
+
+    /* ========== FREE FIRE STYLE PORTRAIT WARNING ========== */
+    #rotate-warning {
+      display: none; position: fixed; inset: 0; z-index: 99999;
+      background: radial-gradient(circle at center, #0f172a 0%, #020617 100%);
+      color: #fff; flex-direction: column; align-items: center; justify-content: center;
+      text-align: center; padding: 24px;
+    }
+    @media screen and (orientation: portrait) {
+      #rotate-warning { display: flex !important; }
+    }
+    .phone-icon {
+      width: 64px; height: 108px; border: 4px solid #38bdf8; border-radius: 14px;
+      position: relative; margin-bottom: 22px;
+      box-shadow: 0 0 25px rgba(56, 189, 248, 0.45);
+      animation: rotatePhoneAnim 2.2s ease-in-out infinite;
+    }
+    .phone-icon::after {
+      content: ""; position: absolute; bottom: 8px; left: 50%; transform: translateX(-50%);
+      width: 10px; height: 10px; border-radius: 50%; background: #38bdf8;
+    }
+    @keyframes rotatePhoneAnim {
+      0%, 20% { transform: rotate(0deg); }
+      50%, 70% { transform: rotate(-90deg); }
+      100% { transform: rotate(0deg); }
+    }
+    .rotate-title { font-size: 21px; font-weight: 800; color: #38bdf8; margin-bottom: 8px; }
+    .rotate-desc { font-size: 13.5px; color: #cbd5e1; max-width: 280px; line-height: 1.5; margin-bottom: 18px; }
+    .rotate-btn {
+      padding: 11px 22px; border-radius: 30px; border: none;
+      background: linear-gradient(90deg, #0ea5e9, #6366f1);
+      color: #fff; font-size: 13.5px; font-weight: 800; cursor: pointer;
+    }
 
     /* ========== GAMING LOADING SCREEN ========== */
     #loader {
@@ -20,11 +56,7 @@
       display: flex; align-items: center; justify-content: center;
     }
     .loader-bg-img {
-      width: 100vh; height: 100vw; object-fit: cover;
-      transform: rotate(90deg) scale(1.06); filter: brightness(0.75) contrast(1.1);
-    }
-    @media (orientation: portrait) {
-      .loader-bg-img { width: 100%; height: 100%; transform: rotate(0deg) scale(1.06); }
+      width: 100%; height: 100%; object-fit: cover; filter: brightness(0.72) contrast(1.1);
     }
     .loader-overlay {
       position: absolute; inset: 0; z-index: 1;
@@ -34,7 +66,7 @@
       position: relative; z-index: 2; width: 88%; max-width: 390px;
       display: flex; flex-direction: column; align-items: center; text-align: center;
       padding: 20px; border-radius: 18px;
-      background: rgba(5, 11, 24, 0.6); backdrop-filter: blur(5px);
+      background: rgba(5, 11, 24, 0.62); backdrop-filter: blur(6px);
       border: 1px solid rgba(56, 189, 248, 0.35);
     }
     .radar-ring {
@@ -80,10 +112,10 @@
     .util-btn {
       padding: 6px 10px; border-radius: 9px; border: 1px solid rgba(255,255,255,0.28);
       background: rgba(15, 23, 42, 0.82); color: #fff; font-size: 11px; font-weight: 700;
-      backdrop-filter: blur(6px); cursor: pointer; white-space: nowrap;
+      cursor: pointer; white-space: nowrap;
     }
     .util-btn:active { transform: scale(0.95); background: #38bdf8; color: #0f172a; }
-        /* ========== MISSION BAR ========== */
+
     #mission-bar {
       position: fixed; top: 10px; left: 50%; transform: translateX(-50%); z-index: 18;
       padding: 6px 14px; border-radius: 12px;
@@ -196,6 +228,15 @@
   </style>
 </head>
 <body>
+  <!-- Portrait Rotate Warning -->
+  <div id="rotate-warning">
+    <div class="phone-icon"></div>
+    <div class="rotate-title">আপনার মোবাইলকে রোটেট করুন</div>
+    <div class="rotate-desc">
+      মোবাইল সোজা করে এই গেমটি খেলা যাবে না। ফুল-স্ক্রিনে খেলার জন্য দয়া করে আপনার মোবাইলটি আড়াআড়ি (Landscape) করে ধরুন।
+    </div>
+    <button class="rotate-btn" id="btn-force-rotate">ফুল-স্ক্রিন রোটেট করুন</button>
+  </div>
 
   <!-- Loading Screen -->
   <div id="loader">
@@ -206,14 +247,14 @@
     <div class="loader-core">
       <div class="radar-ring"></div>
       <div class="game-title">VYNZO ALPS</div>
-      <div class="game-sub">Smooth 3D Racing</div>
+      <div class="game-sub">Pro 3D Racing</div>
       <div class="progress-wrap"><div id="progress-bar"></div></div>
       <div class="stats-row">
         <span id="progress-text">Initializing engine...</span>
         <span id="pct-num">0%</span>
       </div>
       <div id="cache-badge"></div>
-      <div id="tip-box">TIP: Tap anywhere after load to hear welcome voice!</div>
+      <div id="tip-box">TIP: Tap anywhere after load for Fullscreen & Music!</div>
     </div>
   </div>
 
@@ -258,8 +299,8 @@
         <input type="range" id="sfx-slider" min="0" max="100" value="80" />
       </div>
       <div class="set-group">
-        <div class="set-label"><span>🎵 Gaming BGM Volume</span><span id="bgm-val">55%</span></div>
-        <input type="range" id="bgm-slider" min="0" max="100" value="55" />
+        <div class="set-label"><span>🎵 Gaming BGM Volume</span><span id="bgm-val">65%</span></div>
+        <input type="range" id="bgm-slider" min="0" max="100" value="65" />
       </div>
     </div>
   </div>
@@ -297,13 +338,28 @@
       }
     }
   </script>
-    <script type="module">
+
+  <script type="module">
     import * as THREE from 'three';
     import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
     import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js';
     import { getDatabase, ref, set, onValue, onDisconnect } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js';
 
-    // ==================== WELCOME VOICE ("Welcome to Vynzo Car Racing") ====================
+    // ==================== IMMERSIVE FULLSCREEN (HIDES STATUS & BACK BAR) ====================
+    function enterImmersiveMode() {
+      const el = document.documentElement;
+      const req = el.requestFullscreen || el.webkitRequestFullscreen || el.mozRequestFullScreen || el.msRequestFullscreen;
+      if (req) {
+        req.call(el, { navigationUI: "hide" }).then(() => {
+          if (screen.orientation && screen.orientation.lock) {
+            screen.orientation.lock('landscape').catch(() => {});
+          }
+        }).catch(() => {});
+      } else if (screen.orientation && screen.orientation.lock) {
+        screen.orientation.lock('landscape').catch(() => {});
+      }
+    }
+
     let welcomeSpoken = false;
     function speakWelcome() {
       if (welcomeSpoken) return;
@@ -312,34 +368,27 @@
         if ('speechSynthesis' in window) {
           window.speechSynthesis.cancel();
           const msg = new SpeechSynthesisUtterance("Welcome to Vynzo Car Racing!");
-          msg.rate = 0.95;
-          msg.pitch = 1.05;
-          msg.volume = 1.0;
-          msg.lang = 'en-US';
+          msg.rate = 0.95; msg.pitch = 1.05; msg.volume = 1.0; msg.lang = 'en-US';
           window.speechSynthesis.speak(msg);
         }
       } catch (e) {}
     }
 
-    function forceLandscape() {
-      const el = document.documentElement;
-      if (el.requestFullscreen) el.requestFullscreen().catch(() => {});
-      else if (el.webkitRequestFullscreen) el.webkitRequestFullscreen();
-      if (screen.orientation && screen.orientation.lock) {
-        screen.orientation.lock('landscape').catch(() => {});
-      }
+    function unlockExperience() {
+      enterImmersiveMode();
+      initAudio();
+      speakWelcome();
     }
-    window.addEventListener('touchstart', () => {
-      forceLandscape();
-      initAudio();
-      speakWelcome();
-    }, { once: true });
-    window.addEventListener('click', () => {
-      initAudio();
-      speakWelcome();
-    }, { once: true });
+    window.addEventListener('load', enterImmersiveMode);
+    window.addEventListener('touchstart', unlockExperience, { once: true });
+    window.addEventListener('click', unlockExperience, { once: true });
+    document.getElementById('btn-force-rotate')?.addEventListener('click', (e) => {
+      e.stopPropagation();
+      enterImmersiveMode();
+    });
+    document.getElementById('btn-full')?.addEventListener('click', enterImmersiveMode);
 
-    // ==================== ASSETS & CONFIG ====================
+    // ==================== ASSETS & CONFIG (BIGGER CARS) ====================
     const FIREBASE_DB_URL = "https://vynzo-clocktower-default-rtdb.asia-southeast1.firebasedatabase.app/";
     const MAP_URL = "https://huggingface.co/datasets/zaeamlh/Map/resolve/main/asphalt_8_alps.glb";
 
@@ -370,8 +419,7 @@
       try {
         const db = await openDB();
         return await new Promise((resolve) => {
-          const tx = db.transaction(STORE_NAME, 'readonly');
-          const req = tx.objectStore(STORE_NAME).get(key);
+          const req = db.transaction(STORE_NAME, 'readonly').objectStore(STORE_NAME).get(key);
           req.onsuccess = () => resolve(req.result || null);
           req.onerror = () => resolve(null);
         });
@@ -404,14 +452,26 @@
       return URL.createObjectURL(blob);
     }
 
-    // ==================== AUDIO ENGINE ====================
+      // ==================== PRO SYNTHWAVE / RACING BGM & SFX ENGINE ====================
     let audioCtx = null, engineOsc1 = null, engineOsc2 = null, turboOsc = null;
     let engineFilter = null, engineGain = null, turboGain = null;
     let hornOsc = null, hornGain = null, lastCrashTime = 0, lastBrakeTime = 0;
     let bgmTimer = null, bgmStep = 0;
-    let sfxVolume = 0.80, bgmVolume = 0.55;
-    const BASS_SEQ = [110, 110, 110, 110, 87.31, 87.31, 98, 98, 110, 110, 130.81, 130.81, 98, 98, 82.41, 82.41];
-    const LEAD_SEQ = [440, 0, 523.25, 0, 587.33, 523.25, 493.88, 0, 440, 0, 659.25, 0, 587.33, 523.25, 493.88, 392];
+    let sfxVolume = 0.80, bgmVolume = 0.65;
+
+    // 130 BPM Cyberpunk Racing Progression (F#m - D - E - C#m)
+    const BASS_SEQ = [
+      92.5, 92.5, 92.5, 92.5, 92.5, 92.5, 92.5, 92.5,
+      73.42, 73.42, 73.42, 73.42, 73.42, 73.42, 73.42, 73.42,
+      82.41, 82.41, 82.41, 82.41, 82.41, 82.41, 82.41, 82.41,
+      69.3, 69.3, 69.3, 69.3, 82.41, 82.41, 92.5, 92.5
+    ];
+    const ARP_SEQ = [
+      369.99, 0, 440, 0, 554.37, 0, 440, 369.99,
+      293.66, 0, 369.99, 0, 440, 0, 369.99, 293.66,
+      329.63, 0, 415.30, 0, 493.88, 0, 415.30, 329.63,
+      277.18, 0, 329.63, 0, 415.30, 0, 493.88, 554.37
+    ];
 
     function initAudio() {
       if (audioCtx) { if (audioCtx.state === 'suspended') audioCtx.resume(); return; }
@@ -426,31 +486,78 @@
       engineFilter.connect(engineGain); engineGain.connect(audioCtx.destination);
       turboOsc.connect(turboGain); turboGain.connect(audioCtx.destination);
       engineOsc1.start(); engineOsc2.start(); turboOsc.start();
+
       if (!bgmTimer) {
+        const stepMs = 115; // ~130 BPM 16th note groove
         bgmTimer = setInterval(() => {
           if (bgmVolume <= 0.01 || !audioCtx || audioCtx.state !== 'running') return;
-          const now = audioCtx.currentTime, i = bgmStep % BASS_SEQ.length; bgmStep++;
-          if (i % 2 === 0) {
+          const now = audioCtx.currentTime;
+          const i = bgmStep % BASS_SEQ.length;
+          bgmStep++;
+
+          // Punchy Four-on-the-Floor Kick
+          if (i % 4 === 0) {
             const k = audioCtx.createOscillator(), kg = audioCtx.createGain();
-            k.type = 'sine'; k.frequency.setValueAtTime(125, now); k.frequency.exponentialRampToValueAtTime(38, now + 0.14);
-            kg.gain.setValueAtTime(0.1 * bgmVolume, now); kg.gain.exponentialRampToValueAtTime(0.001, now + 0.16);
-            k.connect(kg); kg.connect(audioCtx.destination); k.start(now); k.stop(now + 0.17);
+            k.type = 'sine';
+            k.frequency.setValueAtTime(150, now);
+            k.frequency.exponentialRampToValueAtTime(36, now + 0.14);
+            kg.gain.setValueAtTime(0.16 * bgmVolume, now);
+            kg.gain.exponentialRampToValueAtTime(0.001, now + 0.16);
+            k.connect(kg); kg.connect(audioCtx.destination);
+            k.start(now); k.stop(now + 0.17);
           }
+
+          // Crisp Snare / Clap on 2 & 4
+          if (i % 8 === 4) {
+            const s = audioCtx.createOscillator(), sg = audioCtx.createGain();
+            s.type = 'triangle';
+            s.frequency.setValueAtTime(280, now);
+            s.frequency.exponentialRampToValueAtTime(110, now + 0.08);
+            sg.gain.setValueAtTime(0.06 * bgmVolume, now);
+            sg.gain.exponentialRampToValueAtTime(0.001, now + 0.1);
+            s.connect(sg); sg.connect(audioCtx.destination);
+            s.start(now); s.stop(now + 0.11);
+          }
+
+          // Driving Off-beat Hi-Hat
+          if (i % 2 === 1) {
+            const h = audioCtx.createOscillator(), hf = audioCtx.createBiquadFilter(), hg = audioCtx.createGain();
+            h.type = 'square';
+            h.frequency.setValueAtTime(6500, now);
+            hf.type = 'highpass'; hf.frequency.value = 5000;
+            hg.gain.setValueAtTime(0.015 * bgmVolume, now);
+            hg.gain.exponentialRampToValueAtTime(0.001, now + 0.035);
+            h.connect(hf); hf.connect(hg); hg.connect(audioCtx.destination);
+            h.start(now); h.stop(now + 0.04);
+          }
+
+          // Rolling Synthwave Bassline
           const b = audioCtx.createOscillator(), bf = audioCtx.createBiquadFilter(), bg = audioCtx.createGain();
-          b.type = 'sawtooth'; b.frequency.setValueAtTime(BASS_SEQ[i], now);
-          bf.type = 'lowpass'; bf.frequency.setValueAtTime(420, now);
-          bg.gain.setValueAtTime(0.04 * bgmVolume, now); bg.gain.exponentialRampToValueAtTime(0.001, now + 0.22);
-          b.connect(bf); bf.connect(bg); bg.connect(audioCtx.destination); b.start(now); b.stop(now + 0.23);
-          const lf = LEAD_SEQ[i];
-          if (lf > 0) {
-            const l = audioCtx.createOscillator(), lg = audioCtx.createGain();
-            l.type = 'triangle'; l.frequency.setValueAtTime(lf, now);
-            lg.gain.setValueAtTime(0.025 * bgmVolume, now); lg.gain.exponentialRampToValueAtTime(0.001, now + 0.21);
-            l.connect(lg); lg.connect(audioCtx.destination); l.start(now); l.stop(now + 0.22);
+          b.type = 'sawtooth';
+          b.frequency.setValueAtTime(BASS_SEQ[i], now);
+          bf.type = 'lowpass';
+          bf.frequency.setValueAtTime(i % 2 === 0 ? 520 : 340, now);
+          bg.gain.setValueAtTime(0.055 * bgmVolume, now);
+          bg.gain.exponentialRampToValueAtTime(0.001, now + 0.11);
+          b.connect(bf); bf.connect(bg); bg.connect(audioCtx.destination);
+          b.start(now); b.stop(now + 0.12);
+
+          // Energetic Racing Synth Lead / Arp
+          const af = ARP_SEQ[i];
+          if (af > 0) {
+            const l = audioCtx.createOscillator(), lf = audioCtx.createBiquadFilter(), lg = audioCtx.createGain();
+            l.type = 'sawtooth';
+            l.frequency.setValueAtTime(af, now);
+            lf.type = 'lowpass'; lf.frequency.value = 1800;
+            lg.gain.setValueAtTime(0.025 * bgmVolume, now);
+            lg.gain.exponentialRampToValueAtTime(0.001, now + 0.14);
+            l.connect(lf); lf.connect(lg); lg.connect(audioCtx.destination);
+            l.start(now); l.stop(now + 0.15);
           }
-        }, 220);
+        }, stepMs);
       }
     }
+
     function updateEngineSound(absSpeed) {
       if (!audioCtx || !engineOsc1) return;
       if (sfxVolume <= 0.01) { engineGain.gain.setTargetAtTime(0, audioCtx.currentTime, 0.08); turboGain.gain.setTargetAtTime(0, audioCtx.currentTime, 0.08); return; }
@@ -503,8 +610,9 @@
       hornGain.gain.value = 0.14 * sfxVolume; hornOsc.connect(hornGain); hornGain.connect(audioCtx.destination); hornOsc.start();
     }
     function stopHorn() { if (hornOsc) { try { hornOsc.stop(); hornOsc.disconnect(); } catch {} hornOsc = null; } }
-          // ==================== MISSIONS ====================
-    let coins = 0, totalDistance = 0, hornCount = 0, bumpCount = 0, usedGear4 = false, maxSpeedReached = 0, currentTaskIdx = 0;
+
+    // ==================== MISSIONS (NO BOT TASK) ====================
+    let coins = 0, totalDistance = 0, hornCount = 0, usedGear4 = false, maxSpeedReached = 0, currentTaskIdx = 0;
     const TASKS = [
       { text: 'Drive 150m', reward: 200, check: () => totalDistance >= 150 },
       { text: 'Reach 100 KM/H', reward: 250, check: () => maxSpeedReached >= 100 },
@@ -551,26 +659,20 @@
         settingsModal.classList.remove('open');
       });
     });
-    document.getElementById('btn-full').addEventListener('click', forceLandscape);
 
     // ==================== THREE.JS SCENE (HD QUALITY + SMOOTH FPS) ====================
     const scene = new THREE.Scene();
     scene.background = new THREE.Color(0xb8dcff);
-    scene.fog = new THREE.Fog(0xb8dcff, 180, 920); // Ager moto clear view distance
+    scene.fog = new THREE.Fog(0xb8dcff, 180, 920);
 
     const camera = new THREE.PerspectiveCamera(65, window.innerWidth / window.innerHeight, 0.2, 1200);
-    const renderer = new THREE.WebGLRenderer({
-      antialias: true, // Sharp & clean edges (no jagged/blurry lines)
-      powerPreference: "high-performance",
-      precision: "highp" // Full HD shader quality
-    });
+    const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: "high-performance", precision: "highp" });
     renderer.setSize(window.innerWidth, window.innerHeight);
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.75)); // Crisp HD look, without killing FPS
-    renderer.shadowMap.enabled = false; // Real-time shadow off rakhle quality thake kintu lag hoy na
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.75));
+    renderer.shadowMap.enabled = false;
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
     renderer.toneMappingExposure = 1.15;
     document.body.appendChild(renderer.domElement);
-      
 
     scene.add(new THREE.HemisphereLight(0xe0f2fe, 0x475569, 1.55));
     const dirLight = new THREE.DirectionalLight(0xffffff, 1.75);
@@ -584,7 +686,6 @@
     const gltfLoader = new GLTFLoader();
     const startPos = { x: 0, y: 2, z: 0, rotY: 0 };
 
-    // Reusable objects (Prevents GC stutter inside animate loop)
     const raycaster = new THREE.Raycaster();
     const downDir = new THREE.Vector3(0, -1, 0);
     const _vOrigin = new THREE.Vector3();
@@ -605,27 +706,10 @@
       cabin.position.set(0, 1.6, -0.2); g.add(cabin);
       const wGeo = new THREE.CylinderGeometry(0.45, 0.45, 0.35, 10); wGeo.rotateZ(Math.PI / 2);
       const wMat = new THREE.MeshStandardMaterial({ color: 0x1f2937 });
-      const wheels = [];
       [[-1.15, 0.45, -1.45], [1.15, 0.45, -1.45], [-1.15, 0.45, 1.45], [1.15, 0.45, 1.45]].forEach(([x, y, z]) => {
-        const w = new THREE.Mesh(wGeo, wMat); w.position.set(x, y, z); g.add(w); wheels.push(w);
+        const w = new THREE.Mesh(wGeo, wMat); w.position.set(x, y, z); g.add(w);
       });
-      g.userData.wheels = wheels;
       return g;
-    }
-
-    const botCars = [];
-    function spawnBotCars() {
-      [
-        { color: 0xef4444, xOffset: -5.5, zOffset: -28, speed: 0.42 },
-        { color: 0xfacc15, xOffset: 5.5, zOffset: -58, speed: 0.38 },
-        { color: 0x22c55e, xOffset: -2.0, zOffset: -90, speed: 0.46 },
-        { color: 0xa855f7, xOffset: 2.5, zOffset: -125, speed: 0.40 }
-      ].forEach(s => {
-        const mesh = createSimpleCarMesh(s.color);
-        mesh.position.set(startPos.x + s.xOffset, startPos.y, startPos.z + s.zOffset);
-        scene.add(mesh);
-        botCars.push({ mesh, speed: s.speed, vx: 0, vz: 0 });
-      });
     }
 
     async function switchPlayerCar(carKey, onProgress) {
@@ -650,7 +734,6 @@
         }, undefined, reject);
       });
     }
-
     // ==================== MULTIPLAYER ====================
     const statusPill = document.getElementById('status-pill');
     const remotePlayers = {};
@@ -678,8 +761,8 @@
             remotePlayers[rid].mesh.position.lerp(_camTarget.set(p.x || 0, p.y || 0, p.z || 0), 0.35);
             remotePlayers[rid].mesh.rotation.y = p.ry || 0;
           }
-        }, () => { statusPill.textContent = '● Offline (Bots)'; statusPill.style.color = '#facc15'; });
-      } catch { statusPill.textContent = '● Offline (Bots)'; statusPill.style.color = '#facc15'; }
+        }, () => { statusPill.textContent = '● Offline Mode'; statusPill.style.color = '#facc15'; });
+      } catch { statusPill.textContent = '● Offline Mode'; statusPill.style.color = '#facc15'; }
     }
 
     // ==================== INPUTS ====================
@@ -725,7 +808,7 @@
     hornEl.addEventListener('touchend', (e) => { e.preventDefault(); e.stopPropagation(); hornEl.classList.remove('active'); stopHorn(); }, { passive: false });
 
     const camModes = ['Chase', 'Side', 'Front', 'Interior'];
-    let camModeIndex = 0, camYaw = 0, camPitch = 0.32, isDragging = false, lastX = 0, lastY = 0, lastDragTime = 0;
+    let camModeIndex = 0, camYaw = 0, camPitch = 0.28, isDragging = false, lastX = 0, lastY = 0, lastDragTime = 0;
     document.getElementById('btn-cam').addEventListener('click', (e) => {
       camModeIndex = (camModeIndex + 1) % camModes.length; e.target.textContent = `📷 ${camModes[camModeIndex]}`; camYaw = 0;
     });
@@ -737,7 +820,8 @@
       lastX = e.touches[0].clientX; lastY = e.touches[0].clientY; lastDragTime = Date.now();
     }, { passive: true });
     renderer.domElement.addEventListener('touchend', () => isDragging = false);
-          // ==================== OPTIMIZED ROAD FINDER & GROUND SNAP ====================
+
+    // ==================== OPTIMIZED ROAD FINDER & GROUND SNAP ====================
     function findSafeRoad(mapObj) {
       const box = new THREE.Box3().setFromObject(mapObj), c = new THREE.Vector3(); box.getCenter(c);
       const maxR = Math.min(400, Math.max(box.max.x - box.min.x, box.max.z - box.min.z) * 0.45);
@@ -759,7 +843,6 @@
 
     function snapToGround(obj, forceSnap = false) {
       if (mapMeshes.length === 0) return;
-      if (!forceSnap && obj !== car && (frameCount % 6 !== 0)) return;
       _vOrigin.set(obj.position.x, forceSnap ? obj.position.y + 120 : obj.position.y + 3.0, obj.position.z);
       raycaster.set(_vOrigin, downDir); raycaster.far = forceSnap ? 240 : 25;
       const hits = raycaster.intersectObjects(mapMeshes, false);
@@ -825,7 +908,7 @@
           map.traverse((ch) => { if (ch.isMesh) { ch.updateMatrixWorld(true); mapMeshes.push(ch); } });
           findSafeRoad(map);
           startPos.x = car.position.x; startPos.y = car.position.y; startPos.z = car.position.z;
-          spawnBotCars(); initMultiplayer();
+          initMultiplayer();
           loaderEl.style.opacity = '0';
           setTimeout(() => { loaderEl.style.display = 'none'; speakWelcome(); }, 500);
         });
@@ -887,13 +970,13 @@
       if (mode === 'Chase') {
         if (!isDragging && Math.abs(speed) > 0.15 && Date.now() - lastDragTime > 2500) camYaw = THREE.MathUtils.lerp(camYaw, 0, 0.03);
         const ta = car.rotation.y + camYaw;
-        _camTarget.set(car.position.x + Math.sin(ta) * 13.5 * Math.cos(camPitch), car.position.y + 2.2 + 13.5 * Math.sin(camPitch), car.position.z + Math.cos(ta) * 13.5 * Math.cos(camPitch));
-        camera.position.lerp(_camTarget, 0.15); camera.lookAt(car.position.x, car.position.y + 1.6, car.position.z);
+        _camTarget.set(car.position.x + Math.sin(ta) * 10.5 * Math.cos(camPitch), car.position.y + 1.8 + 10.5 * Math.sin(camPitch), car.position.z + Math.cos(ta) * 10.5 * Math.cos(camPitch));
+        camera.position.lerp(_camTarget, 0.15); camera.lookAt(car.position.x, car.position.y + 1.4, car.position.z);
       } else if (mode === 'Side') {
-        _camTarget.set(car.position.x + cY * 11, car.position.y + 2.6, car.position.z - sY * 11);
+        _camTarget.set(car.position.x + cY * 10, car.position.y + 2.4, car.position.z - sY * 10);
         camera.position.lerp(_camTarget, 0.15); camera.lookAt(car.position.x, car.position.y + 1.4, car.position.z);
       } else if (mode === 'Front') {
-        _camTarget.set(car.position.x - sY * 10, car.position.y + 2.4, car.position.z - cY * 10);
+        _camTarget.set(car.position.x - sY * 9, car.position.y + 2.2, car.position.z - cY * 9);
         camera.position.lerp(_camTarget, 0.15); camera.lookAt(car.position.x, car.position.y + 1.4, car.position.z);
       } else {
         camera.position.set(car.position.x - sY * 0.4, car.position.y + 2.05, car.position.z - cY * 0.4);
@@ -911,3 +994,4 @@
   </script>
 </body>
 </html>
+        
