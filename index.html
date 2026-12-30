@@ -39,7 +39,7 @@
     @media (orientation: portrait) { #rotate-warn { display: flex; } }
     #rotate-warn h3 { color: #facc15; font-size: 20px; margin-bottom: 8px; }
 
-    /* Top Bar (Clean, Like Your Screenshot) */
+    /* Top Bar */
     #top-bar {
       position: fixed; top: 8px; left: 10px; right: 10px; z-index: 30;
       display: flex; justify-content: space-between; align-items: center; pointer-events: none; gap: 6px;
@@ -61,7 +61,7 @@
     }
     .top-btn:active { transform: scale(0.94); background: #facc15; color: #050b18; }
 
-    /* Task Banner (Center Top) */
+    /* Task Banner */
     #task-pill {
       position: fixed; top: 8px; left: 50%; transform: translateX(-50%); z-index: 29;
       padding: 5px 14px; border-radius: 16px;
@@ -102,9 +102,25 @@
       background: #0f172a; border: 2px solid #38bdf8; z-index: 2;
     }
 
+    /* Normal Left/Right Arrow Buttons */
+    #arrow-wrap {
+      display: none; position: fixed; left: 20px; bottom: 20px; z-index: 40;
+      gap: 12px; align-items: center; touch-action: none;
+    }
+    .arrow-btn {
+      width: 66px; height: 66px; border-radius: 50%;
+      border: 2px solid rgba(255,255,255,0.55);
+      background: rgba(15, 23, 42, 0.55); backdrop-filter: blur(6px);
+      color: #fff; font-size: 24px; font-weight: 900;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .arrow-btn:active, .arrow-btn.pressed {
+      background: rgba(56,189,248,0.65); border-color: #38bdf8; transform: scale(0.92);
+    }
+
     /* Gear Selector (4, 3, 2, 1, R) */
     #gear-box {
-      position: fixed; right: 206px; bottom: 16px; z-index: 40;
+      position: fixed; right: 238px; bottom: 16px; z-index: 40;
       display: flex; flex-direction: column; gap: 4px; padding: 5px;
       background: rgba(15, 23, 42, 0.72); border-radius: 12px;
       border: 1px solid rgba(255,255,255,0.22); backdrop-filter: blur(6px);
@@ -127,7 +143,22 @@
     #speed-num { font-size: 26px; font-weight: 900; line-height: 1; color: #38bdf8; }
     #speed-unit { font-size: 9px; font-weight: 800; color: #cbd5e1; letter-spacing: 0.8px; }
 
-    /* Gas & Brake Pedals (Bottom Right - Clean, No Overlap) */
+    /* Car Horn Button (Yellow Glow Ring) */
+    #btn-horn {
+      position: fixed; right: 174px; bottom: 20px; z-index: 40;
+      width: 52px; height: 52px; border-radius: 50%;
+      border: 2.5px solid #facc15;
+      background: rgba(15, 23, 42, 0.72); backdrop-filter: blur(6px);
+      color: #facc15; font-size: 22px;
+      display: flex; align-items: center; justify-content: center;
+      box-shadow: 0 0 12px rgba(250,204,21,0.45);
+      touch-action: none;
+    }
+    #btn-horn:active, #btn-horn.pressed {
+      transform: scale(0.9); background: #facc15; color: #050b18;
+    }
+
+    /* Gas & Brake Pedals */
     .pedal {
       position: fixed; z-index: 40; border-radius: 14px;
       border: 2px solid rgba(255,255,255,0.45);
@@ -215,6 +246,12 @@
     </div>
   </div>
 
+  <!-- Normal Left/Right Arrow Buttons (Hidden by default, toggle in Settings) -->
+  <div id="arrow-wrap" class="drag-item">
+    <button class="arrow-btn" id="arr-left">◀</button>
+    <button class="arrow-btn" id="arr-right">▶</button>
+  </div>
+
   <!-- Gear Selector (4, 3, 2, 1, R - Draggable) -->
   <div id="gear-box" class="drag-item">
     <button class="gear-btn" data-g="4">4</button>
@@ -229,6 +266,9 @@
     <div id="speed-num">0</div>
     <div id="speed-unit">KM/H</div>
   </div>
+
+  <!-- Car Horn Button (Yellow Ring, Draggable) -->
+  <button id="btn-horn" class="drag-item" title="Horn">📯</button>
 
   <!-- Pedals (Bottom Right, Draggable) -->
   <button class="pedal drag-item" id="btn-brake">BRK</button>
@@ -245,14 +285,20 @@
   <div class="modal-bg" id="settings-modal">
     <div class="modal-box">
       <h3>⚙️ Alps Mountain Settings</h3>
+      <button class="set-btn" id="opt-ctrl-type">
+        <span>🎮 Control: Steering / Arrows</span><span id="ctrl-type-state">WHEEL</span>
+      </button>
       <button class="set-btn" id="opt-edit-ui">
         <span>🎛️ Edit Controls (Drag & Drop UI)</span><span>→</span>
       </button>
+      <button class="set-btn" id="opt-bgm">
+        <span>🎵 Background Music (BGM)</span><span id="bgm-state">ON</span>
+      </button>
       <button class="set-btn" id="opt-sound">
-        <span>🔊 Real Engine Sound</span><span id="sound-state">ON</span>
+        <span>🔊 Engine & Horn Sound</span><span id="sound-state">ON</span>
       </button>
       <button class="set-btn" id="opt-reset-car">
-        <span>🔄 Reset Car Position</span><span>→</span>
+        <span>🔄 Reset Car to Road</span><span>→</span>
       </button>
       <button class="set-btn" id="opt-lobby" style="border-color:#ef4444;color:#fca5a5;">
         <span>🏠 Back to Lobby (Change Car)</span><span>→</span>
@@ -280,7 +326,7 @@
     const ALPS_MAP_URL = "https://huggingface.co/datasets/zaeamlh/Map/resolve/main/asphalt_8_alps.glb";
     const LOBBY_URL = "https://zarakhanxylf-hash.github.io/Vynzo-lobby/";
 
-    // Notun gari add korte chaile niche ekta block paste korlei hobe
+    // Notun gari add korte chaile niche ekta notun block paste korlei hobe
     const CAR_LIST = {
       supra: {
         name: "GR Supra Adro",
@@ -319,7 +365,7 @@
       }
     };
 
-    // Lobby theke select kora gari LOCK kore load kora (map-e change hobe na)
+    // Lobby-r select kora gari LOCK kore load (map-er bhetor change hobe na)
     const urlParams = new URLSearchParams(window.location.search);
     const selectedKey = urlParams.get('car') || localStorage.getItem('vynzo_locked_car') || 'supra';
     const ACTIVE_CAR = CAR_LIST[selectedKey] || CAR_LIST['supra'];
@@ -366,28 +412,88 @@
       }
     }
 
-    // ==================== REAL WEB AUDIO ENGINE SOUND ====================
-    let soundOn = true, engCtx = null, engOsc = null, engGain = null;
-    function initEngineAudio() {
-      if (engCtx) { if (engCtx.state === 'suspended') engCtx.resume().catch(() => {}); return; }
-      try {
-        engCtx = new (window.AudioContext || window.webkitAudioContext)();
-        engOsc = engCtx.createOscillator();
-        engGain = engCtx.createGain();
-        const filter = engCtx.createBiquadFilter();
-        filter.type = 'lowpass';
-        filter.frequency.value = 280;
-        engOsc.type = 'sawtooth';
-        engOsc.frequency.value = ACTIVE_CAR.baseHz;
-        engGain.gain.value = 0.0;
-        engOsc.connect(filter);
-        filter.connect(engGain);
-        engGain.connect(engCtx.destination);
-        engOsc.start();
-      } catch {}
+    // ==================== REAL ENGINE SOUND + HORN + HALKA CHILL BGM ====================
+    let soundOn = true, bgmOn = true;
+    let engCtx = null, engOsc = null, engGain = null;
+    let bgmTimer = null, bgmStep = 0;
+
+    // Halka, soothing synthwave melody notes (Am - F - C - G)
+    const BGM_BASS = [110, 0, 110, 0, 87.31, 0, 87.31, 0, 130.81, 0, 130.81, 0, 98, 0, 98, 0];
+    const BGM_LEAD = [329.63, 0, 440, 0, 349.23, 0, 261.63, 0, 392, 0, 329.63, 0, 293.66, 0, 246.94, 0];
+
+    function initAudioSystem() {
+      if (!engCtx) {
+        try {
+          engCtx = new (window.AudioContext || window.webkitAudioContext)();
+          engOsc = engCtx.createOscillator();
+          engGain = engCtx.createGain();
+          const filter = engCtx.createBiquadFilter();
+          filter.type = 'lowpass';
+          filter.frequency.value = 280;
+          engOsc.type = 'sawtooth';
+          engOsc.frequency.value = ACTIVE_CAR.baseHz;
+          engGain.gain.value = 0.0;
+          engOsc.connect(filter);
+          filter.connect(engGain);
+          engGain.connect(engCtx.destination);
+          engOsc.start();
+        } catch {}
+      } else if (engCtx.state === 'suspended') {
+        engCtx.resume().catch(() => {});
+      }
+
+      // Start Halka Background Music loop
+      if (!bgmTimer) {
+        bgmTimer = setInterval(() => {
+          if (!bgmOn || !engCtx || engCtx.state !== 'running') return;
+          const now = engCtx.currentTime;
+          const i = bgmStep % BGM_BASS.length;
+          bgmStep++;
+
+          const bf = BGM_BASS[i];
+          if (bf > 0) {
+            const b = engCtx.createOscillator(), g = engCtx.createGain();
+            b.type = 'sine'; b.frequency.setValueAtTime(bf, now);
+            g.gain.setValueAtTime(0.028, now);
+            g.gain.exponentialRampToValueAtTime(0.001, now + 0.42);
+            b.connect(g); g.connect(engCtx.destination);
+            b.start(now); b.stop(now + 0.44);
+          }
+
+          const lf = BGM_LEAD[i];
+          if (lf > 0) {
+            const l = engCtx.createOscillator(), g = engCtx.createGain();
+            l.type = 'triangle'; l.frequency.setValueAtTime(lf, now);
+            g.gain.setValueAtTime(0.018, now);
+            g.gain.exponentialRampToValueAtTime(0.001, now + 0.48);
+            l.connect(g); g.connect(engCtx.destination);
+            l.start(now); l.stop(now + 0.50);
+          }
+        }, 320);
+      }
     }
-    window.addEventListener('touchstart', initEngineAudio, { once: true });
-    window.addEventListener('click', initEngineAudio, { once: true });
+    window.addEventListener('touchstart', initAudioSystem, { once: true });
+    window.addEventListener('click', initAudioSystem, { once: true });
+
+    // Dual-Tone Car Horn
+    let hornOsc1 = null, hornOsc2 = null, hornGain = null;
+    function hornStart() {
+      initAudioSystem();
+      if (!soundOn || !engCtx || hornOsc1) return;
+      hornOsc1 = engCtx.createOscillator();
+      hornOsc2 = engCtx.createOscillator();
+      hornGain = engCtx.createGain();
+      hornOsc1.type = 'sawtooth'; hornOsc2.type = 'sawtooth';
+      hornOsc1.frequency.value = 390;
+      hornOsc2.frequency.value = 490;
+      hornGain.gain.value = 0.14;
+      hornOsc1.connect(hornGain); hornOsc2.connect(hornGain);
+      hornGain.connect(engCtx.destination);
+      hornOsc1.start(); hornOsc2.start();
+    }
+    function hornStop() {
+      if (hornOsc1) { try { hornOsc1.stop(); hornOsc2.stop(); } catch {} hornOsc1 = null; hornOsc2 = null; }
+    }
         // ==================== THREE.JS SCENE & ALPS LIGHTING ====================
     const scene = new THREE.Scene();
     scene.background = new THREE.Color(0x9ec5e8);
@@ -433,27 +539,44 @@
           mapUrl,
           (gltf) => {
             const alps = gltf.scene;
+            const roadCandidates = [];
+
             alps.traverse((child) => {
-              if (child.isMesh) {
-                child.castShadow = false;
-                child.receiveShadow = true;
-                mapMeshes.push(child);
+              if (!child.isMesh) return;
+              child.castShadow = false;
+              child.receiveShadow = true;
+              mapMeshes.push(child);
+
+              const nm = (child.name + ' ' + (child.material?.name || '')).toLowerCase();
+              if (nm.includes('road') || nm.includes('asphalt') || nm.includes('track') || nm.includes('street') || nm.includes('way')) {
+                roadCandidates.push(child);
               }
             });
             scene.add(alps);
-
-            // Auto-detect center & road height so car never spawns underground
             alps.updateMatrixWorld(true);
-            const box = new THREE.Box3().setFromObject(alps);
-            const center = new THREE.Vector3();
-            box.getCenter(center);
 
-            raycaster.set(new THREE.Vector3(center.x, box.max.y + 50, center.z), downVec);
-            const hits = raycaster.intersectObjects(mapMeshes, false);
-            if (hits.length > 0) {
-              spawnPos.set(hits[0].point.x, hits[0].point.y + 0.15, hits[0].point.z);
+            // Smart Road Finder: Exact asphalt spawn instead of tree/snow
+            if (roadCandidates.length > 0) {
+              const rBox = new THREE.Box3().setFromObject(roadCandidates[0]);
+              const rCenter = new THREE.Vector3();
+              rBox.getCenter(rCenter);
+              raycaster.set(new THREE.Vector3(rCenter.x, rBox.max.y + 30, rCenter.z), downVec);
+              const rHits = raycaster.intersectObjects(roadCandidates, false);
+              if (rHits.length > 0) {
+                spawnPos.set(rHits[0].point.x, rHits[0].point.y + 0.2, rHits[0].point.z);
+              } else {
+                spawnPos.set(rCenter.x, rBox.max.y + 0.5, rCenter.z);
+              }
             } else {
-              spawnPos.set(center.x, box.min.y + 2, center.z);
+              const box = new THREE.Box3().setFromObject(alps);
+              const center = new THREE.Vector3(); box.getCenter(center);
+              raycaster.set(new THREE.Vector3(center.x, box.max.y + 50, center.z), downVec);
+              const hits = raycaster.intersectObjects(mapMeshes, false);
+              spawnPos.set(
+                hits.length > 0 ? hits[0].point.x : center.x,
+                hits.length > 0 ? hits[0].point.y + 0.2 : box.min.y + 2,
+                hits.length > 0 ? hits[0].point.z : center.z
+              );
             }
             carX = spawnPos.x; carY = spawnPos.y; carZ = spawnPos.z;
             resolve();
@@ -504,24 +627,39 @@
     }
     loadAllAssets();
 
-    // ==================== STEERING WHEEL, GEARS & PEDALS ====================
+    // ==================== CONTROLS: STEERING, ARROWS, GEARS, HORN & PEDALS ====================
     const input = { gas: false, brake: false, left: false, right: false };
     let steerVal = 0; // -1 to +1
     let editingUI = false;
 
     const wheelWrap = document.getElementById('steering-wrap');
     const wheelEl = document.getElementById('steering-wheel');
-    let wheelActive = false, wheelCenterX = 0;
+    const arrowWrap = document.getElementById('arrow-wrap');
+    const ctrlStateEl = document.getElementById('ctrl-type-state');
+    let ctrlMode = localStorage.getItem('vynzo_ctrl_mode') || 'wheel';
 
+    function applyCtrlMode() {
+      if (ctrlMode === 'arrow') {
+        wheelWrap.style.display = 'none';
+        arrowWrap.style.display = 'flex';
+        ctrlStateEl.textContent = 'ARROWS';
+      } else {
+        wheelWrap.style.display = 'flex';
+        arrowWrap.style.display = 'none';
+        ctrlStateEl.textContent = 'WHEEL';
+      }
+    }
+    applyCtrlMode();
+
+    let wheelActive = false, wheelCenterX = 0;
     function updateWheel(clientX) {
       const dx = Math.max(-55, Math.min(55, clientX - wheelCenterX));
-      steerVal = -dx / 55; // left = positive angle, right = negative angle
+      steerVal = -dx / 55;
       wheelEl.style.transform = `rotate(${dx * 1.65}deg)`;
     }
     wheelWrap.addEventListener('touchstart', (e) => {
       if (editingUI) return;
-      e.preventDefault();
-      initEngineAudio();
+      e.preventDefault(); initAudioSystem();
       const r = wheelWrap.getBoundingClientRect();
       wheelCenterX = r.left + r.width / 2;
       wheelActive = true;
@@ -548,10 +686,10 @@
       });
     });
 
-    // Pedals
+    // Pedals & Arrow Buttons
     function bindPedal(id, key) {
       const el = document.getElementById(id);
-      const start = (e) => { if (editingUI) return; e.preventDefault(); initEngineAudio(); input[key] = true; el.classList.add('pressed'); };
+      const start = (e) => { if (editingUI) return; e.preventDefault(); initAudioSystem(); input[key] = true; el.classList.add('pressed'); };
       const end = () => { input[key] = false; el.classList.remove('pressed'); };
       el.addEventListener('touchstart', start, { passive: false });
       el.addEventListener('touchend', end);
@@ -560,22 +698,33 @@
     }
     bindPedal('btn-gas', 'gas');
     bindPedal('btn-brake', 'brake');
+    bindPedal('arr-left', 'left');
+    bindPedal('arr-right', 'right');
 
-    // Keyboard Support
+    // Car Horn Button
+    const hornBtn = document.getElementById('btn-horn');
+    hornBtn.addEventListener('touchstart', (e) => { if (editingUI) return; e.preventDefault(); hornBtn.classList.add('pressed'); hornStart(); }, { passive: false });
+    hornBtn.addEventListener('touchend', () => { hornBtn.classList.remove('pressed'); hornStop(); });
+    hornBtn.addEventListener('mousedown', () => { if (!editingUI) { hornBtn.classList.add('pressed'); hornStart(); } });
+    window.addEventListener('mouseup', () => { hornBtn.classList.remove('pressed'); hornStop(); });
+
+    // Keyboard Support (PC)
     window.addEventListener('keydown', e => {
       if (e.key === 'ArrowUp' || e.key === 'w') input.gas = true;
       if (e.key === 'ArrowDown' || e.key === 's') input.brake = true;
       if (e.key === 'ArrowLeft' || e.key === 'a') input.left = true;
       if (e.key === 'ArrowRight' || e.key === 'd') input.right = true;
+      if (e.key === 'h' || e.key === 'H') hornStart();
     });
     window.addEventListener('keyup', e => {
       if (e.key === 'ArrowUp' || e.key === 'w') input.gas = false;
       if (e.key === 'ArrowDown' || e.key === 's') input.brake = false;
       if (e.key === 'ArrowLeft' || e.key === 'a') input.left = false;
       if (e.key === 'ArrowRight' || e.key === 'd') input.right = false;
+      if (e.key === 'h' || e.key === 'H') hornStop();
     });
 
-    // ==================== DRAG & DROP UI EDITOR (SAVE IN LOCALSTORAGE) ====================
+    // ==================== DRAG & DROP UI EDITOR (LOCALSTORAGE) ====================
     const dragItems = document.querySelectorAll('.drag-item');
     function restoreHud() {
       try {
@@ -621,8 +770,7 @@
 
     document.getElementById('btn-cam').addEventListener('click', () => {
       camMode = (camMode + 1) % 3;
-      const names = ['🎥 Chase', '🎥 Close', '🎥 Hood'];
-      document.getElementById('btn-cam').textContent = names[camMode];
+      document.getElementById('btn-cam').textContent = ['🎥 Chase', '🎥 Close', '🎥 Hood'][camMode];
     });
     document.getElementById('btn-full').addEventListener('click', () => {
       const el = document.documentElement;
@@ -631,7 +779,7 @@
     const resetCar = () => {
       carX = spawnPos.x; carY = spawnPos.y; carZ = spawnPos.z;
       carSpeed = 0; carAngle = 0;
-      showToast('↻ Car Reset');
+      showToast('↻ Car Reset to Road');
     };
     document.getElementById('btn-reset-top').addEventListener('click', resetCar);
     document.getElementById('opt-reset-car').addEventListener('click', () => { resetCar(); settingsModal.classList.remove('open'); });
@@ -639,12 +787,22 @@
     document.getElementById('opt-close').addEventListener('click', () => settingsModal.classList.remove('open'));
     document.getElementById('opt-lobby').addEventListener('click', () => { window.location.href = LOBBY_URL; });
 
+    document.getElementById('opt-ctrl-type').addEventListener('click', () => {
+      ctrlMode = ctrlMode === 'wheel' ? 'arrow' : 'wheel';
+      localStorage.setItem('vynzo_ctrl_mode', ctrlMode);
+      applyCtrlMode();
+      showToast(ctrlMode === 'arrow' ? '◀ ▶ Normal Arrow Buttons ON' : 'Steering Wheel ON');
+    });
+    document.getElementById('opt-bgm').addEventListener('click', () => {
+      bgmOn = !bgmOn;
+      document.getElementById('bgm-state').textContent = bgmOn ? 'ON' : 'OFF';
+      showToast(bgmOn ? '🎵 Background Music ON' : '🔇 Background Music OFF');
+    });
     document.getElementById('opt-sound').addEventListener('click', () => {
       soundOn = !soundOn;
       document.getElementById('sound-state').textContent = soundOn ? 'ON' : 'OFF';
       if (!soundOn && engGain && engCtx) engGain.gain.setTargetAtTime(0, engCtx.currentTime, 0.05);
     });
-
     document.getElementById('opt-edit-ui').addEventListener('click', () => {
       settingsModal.classList.remove('open');
       editingUI = true;
@@ -675,7 +833,6 @@
     function animate() {
       requestAnimationFrame(animate);
 
-      // Steering input (Wheel OR Keyboard)
       let turnInput = steerVal;
       if (input.left) turnInput = 1;
       if (input.right) turnInput = -1;
@@ -701,7 +858,7 @@
       let nextX = carX + forwardX * carSpeed;
       let nextZ = carZ + forwardZ * carSpeed;
 
-      // SOLID WALL / TREE / MOUNTAIN COLLISION (Raycaster forward/back check)
+      // Solid Wall / Tree / Mountain Collision
       if (mapMeshes.length > 0 && Math.abs(carSpeed) > 0.005) {
         const dirVec = new THREE.Vector3(
           carSpeed >= 0 ? forwardX : -forwardX,
@@ -711,7 +868,6 @@
         raycaster.set(new THREE.Vector3(carX, carY + 1.0, carZ), dirVec);
         const wallHits = raycaster.intersectObjects(mapMeshes, false);
         if (wallHits.length > 0 && wallHits[0].distance < 2.2) {
-          // Bounce back instead of passing through tree or mountain wall
           carSpeed *= -0.4;
           nextX = carX;
           nextZ = carZ;
@@ -722,7 +878,7 @@
       carX = nextX;
       carZ = nextZ;
 
-      // Keep car firmly on the Alps road surface
+      // Keep car on road surface
       if (mapMeshes.length > 0) {
         raycaster.set(new THREE.Vector3(carX, carY + 6.0, carZ), downVec);
         const gHits = raycaster.intersectObjects(mapMeshes, false);
@@ -746,14 +902,13 @@
         }
       }
 
-      // Engine Sound Update
+      // Real Engine Sound Update
       if (engOsc && engGain && engCtx && engCtx.state === 'running' && soundOn) {
         const ratio = Math.min(1, Math.abs(carSpeed) / ACTIVE_CAR.maxSpeed);
         engOsc.frequency.setTargetAtTime(ACTIVE_CAR.baseHz + ratio * (ACTIVE_CAR.topHz - ACTIVE_CAR.baseHz), engCtx.currentTime, 0.05);
         engGain.gain.setTargetAtTime(input.gas ? 0.095 : 0.035, engCtx.currentTime, 0.06);
       }
 
-      // Speedometer
       document.getElementById('speed-num').textContent = Math.round(Math.abs(carSpeed) * 250);
 
       // Camera Follow + Collision Shake
