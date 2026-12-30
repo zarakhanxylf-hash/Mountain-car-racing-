@@ -938,18 +938,41 @@
       carX = nextX;
       carZ = nextZ;
 
-      // Keep car firmly on the Alps road surface
+      // Smooth Up/Down Slope Alignment (Front & Rear wheel raycast)
+      let targetPitch = 0;
       if (mapMeshes.length > 0) {
-        raycaster.set(new THREE.Vector3(carX, carY + 6.0, carZ), downVec);
-        const gHits = raycaster.intersectObjects(mapMeshes, false);
-        if (gHits.length > 0) {
-          const targetY = gHits[0].point.y + 0.08;
-          carY += (targetY - carY) * 0.35;
+        const wheelOffset = 1.65;
+        const fx = carX + forwardX * wheelOffset;
+        const fz = carZ + forwardZ * wheelOffset;
+        const rx = carX - forwardX * wheelOffset;
+        const rz = carZ - forwardZ * wheelOffset;
+
+        raycaster.set(new THREE.Vector3(fx, carY + 4.0, fz), downVec);
+        const fHits = raycaster.intersectObjects(mapMeshes, false);
+
+        raycaster.set(new THREE.Vector3(rx, carY + 4.0, rz), downVec);
+        const rHits = raycaster.intersectObjects(mapMeshes, false);
+
+        if (fHits.length > 0 && rHits.length > 0) {
+          const fY = fHits[0].point.y;
+          const rY = rHits[0].point.y;
+          const midY = (fY + rY) * 0.5 + 0.08;
+          carY += (midY - carY) * 0.45;
+          targetPitch = Math.atan2(fY - rY, wheelOffset * 2);
+        } else if (fHits.length > 0) {
+          carY += ((fHits[0].point.y + 0.08) - carY) * 0.45;
+        } else if (rHits.length > 0) {
+          carY += ((rHits[0].point.y + 0.08) - carY) * 0.45;
         }
       }
 
       carGroup.position.set(carX, carY, carZ);
+      carGroup.rotation.order = 'YXZ';
       carGroup.rotation.y = carAngle;
+      // Clamp pitch so the car never flips wildly on sharp edges
+      const clampedPitch = Math.max(-0.45, Math.min(0.45, targetPitch));
+      carGroup.rotation.x += (clampedPitch - carGroup.rotation.x) * 0.25;
+      
 
       // Task progress
       if (!taskDone) {
