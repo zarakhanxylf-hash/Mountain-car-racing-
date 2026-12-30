@@ -523,16 +523,45 @@
     const carGroup = new THREE.Group();
     scene.add(carGroup);
 
-    // Subtle contact shadow under car
-    const shadowGeo = new THREE.CircleGeometry(2.6, 24);
+    // Realistic soft rectangular contact shadow under car
+    function createCarShadowTexture() {
+      const c = document.createElement('canvas');
+      c.width = 128; c.height = 256;
+      const ctx = c.getContext('2d');
+      ctx.clearRect(0, 0, 128, 256);
+
+      ctx.save();
+      ctx.translate(64, 128);
+      ctx.scale(1, 2.0);
+      const grad = ctx.createRadialGradient(0, 0, 8, 0, 0, 60);
+      grad.addColorStop(0.0, 'rgba(0, 0, 0, 0.72)');
+      grad.addColorStop(0.45, 'rgba(0, 0, 0, 0.42)');
+      grad.addColorStop(0.75, 'rgba(0, 0, 0, 0.12)');
+      grad.addColorStop(1.0, 'rgba(0, 0, 0, 0.0)');
+      ctx.fillStyle = grad;
+      ctx.beginPath();
+      ctx.arc(0, 0, 60, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+
+      return new THREE.CanvasTexture(c);
+    }
+
+    const shadowGeo = new THREE.PlaneGeometry(3.2, 5.8);
     shadowGeo.rotateX(-Math.PI / 2);
-    const shadowMat = new THREE.MeshBasicMaterial({ color: 0x000000, transparent: true, opacity: 0.42, depthWrite: false });
+    const shadowMat = new THREE.MeshBasicMaterial({
+      map: createCarShadowTexture(),
+      transparent: true,
+      depthWrite: false,
+      opacity: 0.9
+    });
     const carShadow = new THREE.Mesh(shadowGeo, shadowMat);
-    carShadow.position.y = 0.05;
+    carShadow.position.y = 0.04;
     carGroup.add(carShadow);
+    
 
     let carX = 0, carY = 2, carZ = 0, carAngle = 0, carSpeed = 0;
-    let spawnPos = new THREE.Vector3(0, 2, 0);
+    let spawnPos = new THREE.Vector3(220.5, 325.3, 403.1);
     let currentGear = 1; // -1=R, 1..4
     let camMode = 0;     // 0=Chase, 1=Close, 2=Hood
     let distDriven = 0, taskDone = false;
